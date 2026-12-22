@@ -5,3 +5,8 @@ resources:
   - local-path.yaml
   - cilium-config.yaml
   - ghost.yaml
+  - gateway-api.yaml
+  - cloudflare.yaml
+  - cert-manager.yaml
+  - cert-issuers.yaml
+  - traefik.yaml
