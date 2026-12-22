@@ -1,0 +1,11 @@
+# iSCSI volumes on the NAS, for databases. The Talos image needs the iscsi-tools extension,
+# and the driver is built in images/synology-csi.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - namespace.yaml
+  - controller.yaml
+  - node.yaml
+  - csi-driver.yaml
+  - storage-class.yaml
+  - externalsecrets.yaml

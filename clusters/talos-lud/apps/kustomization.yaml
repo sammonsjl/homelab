@@ -14,3 +14,4 @@ resources:
   - vault-secrets.yaml
   - nfs-csi-driver.yaml
   - nfs-csi.yaml
+  - synology-csi.yaml

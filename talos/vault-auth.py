@@ -46,7 +46,8 @@ vault("POST", "auth/kubernetes-lud/config", {
     "token_reviewer_jwt": base64.b64decode(data["token"]).decode(),
 })
 # Only what lud uses. Add a path here when an app needs another secret.
-vault("PUT", "sys/policies/acl/lud-eso", {"policy": 'path "secrets/cloudflare" { capabilities = ["read"] }\n'})
+vault("PUT", "sys/policies/acl/lud-eso", {"policy": "".join(
+    f'path "secrets/{name}" {{ capabilities = ["read"] }}\n' for name in ("cloudflare", "synology"))})
 vault("POST", "auth/kubernetes-lud/role/external-secrets", {
     "bound_service_account_names": ["external-secrets"],
     "bound_service_account_namespaces": ["external-secrets"],
