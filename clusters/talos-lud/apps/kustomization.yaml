@@ -9,5 +9,4 @@ resources:
   - cloudflare.yaml
   - cert-manager.yaml
   - cert-issuers.yaml
-  - traefik.yaml
   - gateway.yaml

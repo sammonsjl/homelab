@@ -1,11 +1,9 @@
 # neokube.net on lud (Talos). From the internet it comes through the Cloudflare tunnel
-# (httproute.yaml), behind Cloudflare Access; from home, Traefik serves it (ingress.yaml).
+# (httproute.yaml), behind Cloudflare Access; from home, through Cilium's gateway (httproute-lan.yaml).
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 resources:
   - ../base/
-  - certificate.yaml
-  - ingress.yaml
   - httproute.yaml
   - httproute-lan.yaml
 patches:
