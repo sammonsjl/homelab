@@ -15,3 +15,4 @@ resources:
   - nfs-csi-driver.yaml
   - nfs-csi.yaml
   - synology-csi.yaml
+  - uptime-kuma.yaml

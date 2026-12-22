@@ -1,0 +1,42 @@
+# Uptime Kuma, at uptime.neokube.net on the LAN. Its SQLite database is on an
+# iSCSI volume on the NAS.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: uptime-kuma
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "2"
+spec:
+  project: default
+  sources:
+    - repoURL: https://helm.irsigler.cloud
+      chart: uptime-kuma
+      targetRevision: 4.2.0
+      helm:
+        releaseName: uptime-kuma
+        valuesObject:
+          image:
+            tag: "2.5.13"
+          volume:
+            size: 1Gi
+            storageClassName: synology-iscsi
+          podEnv:
+            - {name: UPTIME_KUMA_DB_TYPE, value: sqlite}
+          strategy:
+            type: Recreate
+          resources:
+            requests: {cpu: 10m, memory: 128Mi}
+            limits: {memory: 384Mi}
+    - repoURL: https://github.com/sammonsjl/homelab.git
+      targetRevision: main
+      path: apps/uptime-kuma/talos-lud
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: uptime-kuma
+  syncPolicy:
+    automated: {prune: true, selfHeal: true}
+    syncOptions: [CreateNamespace=true, ServerSideApply=true]
+    retry:
+      limit: 20
+      backoff: {duration: 30s, factor: 2, maxDuration: 3m}

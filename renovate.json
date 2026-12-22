@@ -1,47 +1,112 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": ["config:recommended", ":dependencyDashboard", ":semanticCommits"],
+  "extends": [
+    "config:recommended",
+    ":dependencyDashboard",
+    ":semanticCommits"
+  ],
   "dependencyDashboardTitle": "Renovate Dependency Dashboard",
-  "argocd": {"managerFilePatterns": ["/^clusters/.+\\.yaml$/"]},
-  "kubernetes": {"managerFilePatterns": ["/^(apps|infrastructure)/.+\\.yaml$/"]},
+  "argocd": {
+    "managerFilePatterns": [
+      "/^clusters/.+\\.yaml$/"
+    ]
+  },
+  "kubernetes": {
+    "managerFilePatterns": [
+      "/^(apps|infrastructure)/.+\\.yaml$/"
+    ]
+  },
   "customManagers": [
     {
       "description": "Charts finish.sh installs before Argo CD takes them over",
       "customType": "regex",
-      "managerFilePatterns": ["/^talos/finish\\.sh$/"],
-      "matchStrings": ["(?<depName>cilium) --repo (?<registryUrl>\\S+) --version (?<currentValue>[0-9.]+)", "(?<depName>argo-cd) --repo (?<registryUrl>\\S+) --version (?<currentValue>[0-9.]+)"],
+      "managerFilePatterns": [
+        "/^talos/finish\\.sh$/"
+      ],
+      "matchStrings": [
+        "(?<depName>cilium) --repo (?<registryUrl>\\S+) --version (?<currentValue>[0-9.]+)",
+        "(?<depName>argo-cd) --repo (?<registryUrl>\\S+) --version (?<currentValue>[0-9.]+)"
+      ],
       "datasourceTemplate": "helm"
     },
     {
       "description": "Gateway API CRDs",
       "customType": "regex",
-      "managerFilePatterns": ["/^infrastructure/talos/gateway-api/kustomization\\.yaml$/"],
-      "matchStrings": ["kubernetes-sigs/gateway-api/(?<currentValue>v[0-9.]+)/"],
+      "managerFilePatterns": [
+        "/^infrastructure/talos/gateway-api/kustomization\\.yaml$/"
+      ],
+      "matchStrings": [
+        "kubernetes-sigs/gateway-api/(?<currentValue>v[0-9.]+)/"
+      ],
       "depNameTemplate": "kubernetes-sigs/gateway-api",
       "datasourceTemplate": "github-releases"
     },
     {
       "description": "Talos installer image (upgrade a running node with talosctl upgrade)",
       "customType": "regex",
-      "managerFilePatterns": ["/^talos/patch\\.yaml$/"],
-      "matchStrings": ["metal-installer-secureboot/[0-9a-f]+:(?<currentValue>v[0-9.]+)"],
+      "managerFilePatterns": [
+        "/^talos/patch\\.yaml$/"
+      ],
+      "matchStrings": [
+        "metal-installer-secureboot/[0-9a-f]+:(?<currentValue>v[0-9.]+)"
+      ],
       "depNameTemplate": "siderolabs/talos",
       "datasourceTemplate": "github-releases"
     },
     {
       "description": "Kubernetes version for new installs (upgrade a running node with talosctl upgrade-k8s)",
       "customType": "regex",
-      "managerFilePatterns": ["/^talos/(install-lud|rehearse)\\.sh$/"],
-      "matchStrings": ["--kubernetes-version (?<currentValue>[0-9.]+)"],
+      "managerFilePatterns": [
+        "/^talos/(install-lud|rehearse)\\.sh$/"
+      ],
+      "matchStrings": [
+        "--kubernetes-version (?<currentValue>[0-9.]+)"
+      ],
       "depNameTemplate": "kubernetes/kubernetes",
       "datasourceTemplate": "github-releases",
       "extractVersionTemplate": "^v(?<version>.*)$"
+    },
+    {
+      "description": "Uptime Kuma image, newer than the chart's default",
+      "customType": "regex",
+      "managerFilePatterns": [
+        "/^clusters/talos-lud/apps/uptime-kuma\\.yaml$/"
+      ],
+      "matchStrings": [
+        "tag: \"(?<currentValue>[0-9.]+)\""
+      ],
+      "depNameTemplate": "louislam/uptime-kuma",
+      "datasourceTemplate": "docker"
     }
   ],
   "packageRules": [
-    {"description": "Ghost is built for MySQL 8", "matchPackageNames": ["docker.io/library/mysql"], "allowedVersions": "<9"},
-    {"description": "Talos 1.14 supports up to Kubernetes 1.37", "matchPackageNames": ["kubernetes/kubernetes"], "allowedVersions": "<1.38"},
-    {"description": "Cilium 1.20 is built on Gateway API 1.6", "matchPackageNames": ["kubernetes-sigs/gateway-api"], "allowedVersions": "<1.7"},
-    {"description": "One pull request for Cilium, so a rebuild never starts an older one than Argo CD runs", "matchPackageNames": ["cilium"], "groupName": "cilium"}
+    {
+      "description": "Ghost is built for MySQL 8",
+      "matchPackageNames": [
+        "docker.io/library/mysql"
+      ],
+      "allowedVersions": "<9"
+    },
+    {
+      "description": "Talos 1.14 supports up to Kubernetes 1.37",
+      "matchPackageNames": [
+        "kubernetes/kubernetes"
+      ],
+      "allowedVersions": "<1.38"
+    },
+    {
+      "description": "Cilium 1.20 is built on Gateway API 1.6",
+      "matchPackageNames": [
+        "kubernetes-sigs/gateway-api"
+      ],
+      "allowedVersions": "<1.7"
+    },
+    {
+      "description": "One pull request for Cilium, so a rebuild never starts an older one than Argo CD runs",
+      "matchPackageNames": [
+        "cilium"
+      ],
+      "groupName": "cilium"
+    }
   ]
 }
