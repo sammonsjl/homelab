@@ -16,7 +16,7 @@ patches:
         value: {name: url, value: "https://neokube.net"}
       - op: replace
         path: /spec/template/spec/volumes/0/persistentVolumeClaim/claimName
-        value: ghost-content-nfs
+        value: ghost-files
   - target: {kind: StatefulSet, name: mysql}
     patch: |
       - op: add

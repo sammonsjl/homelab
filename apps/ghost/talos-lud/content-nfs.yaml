@@ -1,11 +1,31 @@
-# Ghost's files (images, themes, settings), on the NAS.
+# Ghost's files (images, themes, settings), in a fixed folder on the NAS, so that a rebuilt
+# cluster picks up the same files. The folder must exist. Retain: nothing here deletes it.
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: ghost-files
+spec:
+  capacity: {storage: 5Gi}
+  accessModes: [ReadWriteOnce]
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: nfs-csi
+  claimRef: {namespace: ghost, name: ghost-files}
+  mountOptions: [hard, nfsvers=4.1]
+  csi:
+    driver: nfs.csi.k8s.io
+    volumeHandle: ghost-files
+    volumeAttributes:
+      server: 192.168.1.4
+      share: /volume1/k8s-nfs-yojimbo/ghost
+---
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
-  name: ghost-content-nfs
+  name: ghost-files
   namespace: ghost
 spec:
   storageClassName: nfs-csi
+  volumeName: ghost-files
   accessModes: [ReadWriteOnce]
   resources:
     requests: {storage: 5Gi}

@@ -69,6 +69,6 @@ spec:
             - name: work
               emptyDir: {}
             - name: content
-              persistentVolumeClaim: {claimName: ghost-content-nfs}
+              persistentVolumeClaim: {claimName: ghost-files}
             - name: backups
               nfs: {server: 192.168.1.4, path: /volume1/homes/jamie/projects/backups/neokube-nightly}
