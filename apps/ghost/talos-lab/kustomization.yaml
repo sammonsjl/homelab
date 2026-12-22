@@ -36,6 +36,3 @@ patches:
       - op: add
         path: /spec/template/spec/securityContext
         value: {runAsUser: 999, runAsGroup: 999, fsGroup: 999, runAsNonRoot: true}
-images:
-  - {name: docker.io/library/ghost, newTag: 6.85.0}
-  - {name: docker.io/library/mysql, newTag: 8.4.13}

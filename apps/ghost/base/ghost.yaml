@@ -58,7 +58,7 @@ spec:
         fsGroup: 1000
       containers:
         - name: ghost
-          image: docker.io/library/ghost:6.70.0
+          image: docker.io/library/ghost:6.85.0
           env:
             # Ghost reads its settings from variables named after the keys of
             # its configuration file, with __ between the levels.

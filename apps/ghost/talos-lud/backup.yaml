@@ -23,7 +23,7 @@ spec:
           securityContext: {runAsUser: 1000, runAsGroup: 1000}
           initContainers:
             - name: database
-              image: docker.io/library/mysql:8.4.11
+              image: docker.io/library/mysql:8.4.13
               env:
                 - name: MYSQL_PWD
                   valueFrom: {secretKeyRef: {name: ghost-db, key: root-password}}
@@ -44,7 +44,7 @@ spec:
               volumeMounts: [{name: work, mountPath: /work}]
           containers:
             - name: save
-              image: docker.io/library/ghost:6.70.0
+              image: docker.io/library/ghost:6.85.0
               command: [bash, -euc]
               args:
                 - |

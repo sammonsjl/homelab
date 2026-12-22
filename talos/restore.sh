@@ -21,7 +21,7 @@ spec:
   securityContext: {runAsUser: 1000, runAsGroup: 1000, fsGroup: 1000}
   containers:
     - name: restore
-      image: docker.io/library/ghost:6.70.0
+      image: docker.io/library/ghost:6.85.0
       command: [sleep, "3600"]
       volumeMounts: [{name: content, mountPath: /content}]
   volumes:

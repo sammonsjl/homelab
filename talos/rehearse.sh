@@ -19,7 +19,7 @@ virt-install --boot firmware=efi,firmware.feature0.name=secure-boot,firmware.fea
   --name talos-lab --memory 6144 --vcpus 4 --cpu host-passthrough \
   --disk size=30,bus=virtio --import --disk path=$ISO,device=cdrom --os-variant linux2022 \
   --network network=default,mac=52:54:00:7a:10:10 --noautoconsole
-[ -f $S/controlplane.yaml ] || talosctl gen config lab https://$IP:6443 \
+[ -f $S/controlplane.yaml ] || talosctl gen config --kubernetes-version 1.37.4 lab https://$IP:6443 \
   --config-patch @patch.yaml --config-patch @vm.yaml -o "$S"
 until talosctl -n $IP -e $IP get disks --insecure >/dev/null 2>&1; do sleep 5; done
 talosctl apply-config --insecure -n $IP -f $S/controlplane.yaml
