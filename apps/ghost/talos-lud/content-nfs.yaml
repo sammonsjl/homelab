@@ -1,0 +1,11 @@
+# Ghost's files (images, themes, settings), on the NAS.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: ghost-content-nfs
+  namespace: ghost
+spec:
+  storageClassName: nfs-csi
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests: {storage: 5Gi}

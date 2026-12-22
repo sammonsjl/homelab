@@ -12,3 +12,5 @@ resources:
   - gateway.yaml
   - external-secrets.yaml
   - vault-secrets.yaml
+  - nfs-csi-driver.yaml
+  - nfs-csi.yaml
