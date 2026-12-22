@@ -26,7 +26,7 @@ spec:
       persistentVolumeClaim: {claimName: ghost-content}
 POD
 k wait pod/restore --for=condition=Ready --timeout=5m
-k exec -i restore -- tar xzf - -C /content --no-overwrite-dir < "$B/content.tar.gz"
+k exec -i restore -- tar xzf - -C /content --strip-components=1 < "$B/content.tar.gz"
 k delete pod restore --wait
 k scale deploy/ghost --replicas=1
 k rollout status deploy/ghost --timeout=10m
