@@ -1,6 +1,4 @@
-# Ghost itself: the official image, run as the user it was built for, inside a
-# user namespace of its own. Why, and what OpenShift does with it, is Lab 4 of
-# https://github.com/sammonsjl/aap-on-openshift-local/blob/ghost-on-openshift-local/docs/04-ghost.md
+# Ghost itself: the official image, run as the user it was built for.
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
@@ -48,10 +46,6 @@ spec:
       labels:
         app.kubernetes.io/name: ghost
     spec:
-      # Run in a user namespace. Inside it Ghost is the image's own user,
-      # node (1000); on the node it is an unprivileged ID of OpenShift's
-      # choosing. This is what the restricted-v3 SCC asks for.
-      hostUsers: false
       securityContext:
         runAsUser: 1000
         runAsGroup: 1000

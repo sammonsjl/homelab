@@ -1,5 +1,5 @@
 # neokube.net from the internet: through the Cloudflare tunnel
-# (infrastructure/cloudflare/eksa, shared with the old cluster), which also makes the DNS record.
+# (infrastructure/talos/cloudflare), which also makes the DNS record.
 apiVersion: gateway.networking.k8s.io/v1
 kind: HTTPRoute
 metadata:

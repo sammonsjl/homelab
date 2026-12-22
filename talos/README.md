@@ -1,11 +1,29 @@
-# Talos on lud: rehearsal
+# Talos
 
-    ./rehearse.sh                      # VM with Talos, Cilium, Argo CD (needs libvirt)
-    ./restore.sh <backup directory>    # load neokube.net
+`patch.yaml` is shared; `lud.yaml` and `vm.yaml` are the two machines. Configs and kubeconfigs
+are written to `~/.config/talos-lud/` or `~/.config/talos-lab/`, never into the repo.
 
-Kubeconfig and talosconfig: `~/.config/talos-lab/`. Site: http://192.168.122.200/
+## Rehearse in a VM
 
-Remove the VM: `sudo virsh destroy talos-lab; sudo virsh undefine talos-lab --remove-all-storage --nvram`
+    ./rehearse.sh                        # needs libvirt, swtpm and the Secure Boot ISO
+    ./restore.sh <backup directory>
 
-Not rehearsed: Cloudflare tunnel, Let's Encrypt, Gateway API, Sealed Secrets, backups,
-monitoring, Minecraft, and anything specific to lud's hardware (disk, network card, static address).
+Remove it: `sudo virsh destroy talos-lab; sudo virsh undefine talos-lab --remove-all-storage --nvram`
+
+## Rebuild lud (erases its disk)
+
+1. In the BIOS: put Secure Boot into setup mode and **clear the security chip** (a TPM owned by an
+   earlier system refuses to seal the disk key).
+2. Boot the Secure Boot ISO from the Talos factory, enroll the keys, and boot it again.
+3. `./install-lud.sh <address shown>`. Pull the stick when it reboots. If it comes back in
+   maintenance mode, apply `~/.config/talos-lud/controlplane.yaml` again with
+   `talosctl apply-config --insecure`.
+4. `VAULT_TOKEN_FILE=<file> ./vault-auth.py`, so the cluster can read Vault.
+5. `CLUSTER=lud ./restore.sh <newest folder in backups/neokube-nightly>`
+
+`install-lud.sh` reuses an existing `~/.config/talos-lud/`; move it away for new cluster keys.
+
+## Backups
+
+The `backup` CronJob in the `ghost` namespace writes to the NAS at 03:00 and keeps 14.
+Run one now: `kubectl -n ghost create job --from=cronjob/backup backup-now`

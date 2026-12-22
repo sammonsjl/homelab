@@ -1,0 +1,8 @@
+# The Cloudflare tunnel that publishes neokube.net: the controller, its GatewayClass and
+# one Gateway. It needs the Gateway API CRDs and the secret cloudflare (from Vault).
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - controller
+  - gatewayclass.yaml
+  - gateway.yaml

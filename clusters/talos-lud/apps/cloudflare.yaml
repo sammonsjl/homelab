@@ -1,4 +1,4 @@
-# The tunnel that publishes neokube.net. Secret cloudflare/cloudflare is made by hand first.
+# The tunnel that publishes neokube.net. Secret cloudflare/cloudflare comes from Vault (vault-secrets).
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
@@ -10,8 +10,8 @@ spec:
   project: default
   source:
     repoURL: https://github.com/sammonsjl/homelab.git
-    targetRevision: talos-lud
-    path: infrastructure/cloudflare/eksa
+    targetRevision: main
+    path: infrastructure/talos/cloudflare
   destination:
     server: https://kubernetes.default.svc
     namespace: cloudflare

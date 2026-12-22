@@ -1,4 +1,4 @@
-# Let's Encrypt. Secret cert-manager/cloudflare-api-token is made by hand first.
+# Let's Encrypt. Secret cert-manager/cloudflare-api-token comes from Vault (vault-secrets).
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
@@ -10,7 +10,7 @@ spec:
   project: default
   source:
     repoURL: https://github.com/sammonsjl/homelab.git
-    targetRevision: talos-lud
+    targetRevision: main
     path: infrastructure/talos/cert-issuers
   destination:
     server: https://kubernetes.default.svc

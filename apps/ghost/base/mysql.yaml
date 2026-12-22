@@ -1,5 +1,4 @@
-# Ghost's database: one MySQL 8.4, the official image, with nothing about
-# users or groups in it. OpenShift picks both.
+# Ghost's database: one MySQL 8.4, the official image.
 apiVersion: v1
 kind: Service
 metadata:

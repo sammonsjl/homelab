@@ -9,7 +9,7 @@ spec:
   project: default
   source:
     repoURL: https://github.com/sammonsjl/homelab.git
-    targetRevision: talos-lud
+    targetRevision: main
     path: apps/ghost/talos-lud
   destination:
     server: https://kubernetes.default.svc

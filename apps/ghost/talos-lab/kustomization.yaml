@@ -5,18 +5,8 @@ kind: Kustomization
 resources:
   - ../base/
 patches:
-  - target: {kind: Route, name: ghost}
-    patch: |
-      $patch: delete
-      apiVersion: route.openshift.io/v1
-      kind: Route
-      metadata:
-        name: ghost
-        namespace: ghost
   - target: {kind: Deployment, name: ghost}
     patch: |
-      - op: remove
-        path: /spec/template/spec/hostUsers
       - op: add
         path: /spec/template/spec/containers/0/env/-
         value: {name: url, value: "http://192.168.122.200"}
