@@ -53,7 +53,8 @@ spec:
                   tmp=/backups/.partial-$name
                   mkdir "$tmp"
                   cp /work/ghost-db.sql /work/counts.sh /work/counts.txt "$tmp/"
-                  tar czf "$tmp/content.tar.gz" -C /content .
+                  # Logs are left out: Ghost writes to them while tar reads, which fails the run.
+                  tar czf "$tmp/content.tar.gz" --exclude=./logs -C /content .
                   gzip -t "$tmp/content.tar.gz"
                   (cd "$tmp" && sha256sum ghost-db.sql content.tar.gz counts.txt > SHA256SUMS && sha256sum -c SHA256SUMS)
                   # Only a finished backup gets a dated name.
@@ -68,6 +69,6 @@ spec:
             - name: work
               emptyDir: {}
             - name: content
-              persistentVolumeClaim: {claimName: ghost-content}
+              persistentVolumeClaim: {claimName: ghost-content-nfs}
             - name: backups
               nfs: {server: 192.168.1.4, path: /volume1/homes/jamie/projects/backups/neokube-nightly}

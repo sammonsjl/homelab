@@ -13,7 +13,9 @@ k delete pod -l app.kubernetes.io/name=ghost --field-selector=status.phase!=Runn
 k wait --for=delete pod -l app.kubernetes.io/name=ghost --timeout=5m
 k exec -i mysql-0 -- sh -c 'MYSQL_PWD=$MYSQL_ROOT_PASSWORD mysql -uroot ghost' < "$B/ghost-db.sql"
 k exec -i mysql-0 -- sh < "$B/counts.sh" | diff "$B/counts.txt" - && echo "row counts match"
-k apply -f - <<'POD'
+# The claim Ghost really uses: on the NAS on lud, on the local disk on the test VM.
+claim=$(k get deploy ghost -o jsonpath='{.spec.template.spec.volumes[0].persistentVolumeClaim.claimName}')
+k apply -f - <<POD
 apiVersion: v1
 kind: Pod
 metadata: {name: restore}
@@ -26,7 +28,7 @@ spec:
       volumeMounts: [{name: content, mountPath: /content}]
   volumes:
     - name: content
-      persistentVolumeClaim: {claimName: ghost-content}
+      persistentVolumeClaim: {claimName: $claim}
 POD
 k wait pod/restore --for=condition=Ready --timeout=5m
 k exec -i restore -- tar xzf - -C /content --strip-components=1 < "$B/content.tar.gz"
