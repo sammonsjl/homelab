@@ -14,7 +14,7 @@ and upgrades have to be done properly.
 | From home | Cilium Gateway on 192.168.1.201, Let's Encrypt wildcard certificate; DNS on Pi-hole |
 | From outside | Cloudflare Tunnel, behind Cloudflare Access |
 | Secrets | External Secrets, read from HashiCorp Vault on the NAS |
-| Storage | NFS on the NAS (`nfs-csi`) for data directories, local-path for MySQL; a nightly backup of the site |
+| Storage | Synology iSCSI for MySQL, NFS on the NAS for data directories, local-path for throwaway data; a nightly backup of the site |
 | Site | Ghost and MySQL |
 
 ## Layout

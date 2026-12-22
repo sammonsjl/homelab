@@ -22,3 +22,17 @@ patches:
       - op: add
         path: /spec/template/spec/securityContext
         value: {runAsUser: 999, runAsGroup: 999, fsGroup: 999, runAsNonRoot: true}
+  - target: {kind: StatefulSet, name: mysql}
+    patch: |
+      - op: replace
+        path: /spec/volumeClaimTemplates/0
+        value:
+          metadata: {name: data-iscsi}
+          spec:
+            storageClassName: synology-iscsi
+            accessModes: [ReadWriteOnce]
+            resources: {requests: {storage: 5Gi}}
+      # A subfolder: a new ext4 volume holds lost+found, and MySQL wants an empty directory.
+      - op: replace
+        path: /spec/template/spec/containers/0/volumeMounts/0
+        value: {name: data-iscsi, mountPath: /var/lib/mysql, subPath: mysql}
