@@ -17,3 +17,4 @@ resources:
   - synology-csi.yaml
   - uptime-kuma.yaml
   - headlamp.yaml
+  - argocd-route.yaml

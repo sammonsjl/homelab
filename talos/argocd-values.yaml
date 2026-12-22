@@ -1,3 +1,14 @@
 dex: {enabled: false}
 notifications: {enabled: false}
 applicationSet: {replicas: 0}
+configs:
+  params:
+    # The Cilium gateway does TLS for argocd.neokube.net.
+    server.insecure: true
+  cm:
+    url: https://argocd.neokube.net
+    # For Homepage's tile: an account that can only hold an API token.
+    accounts.homepage: apiKey
+  rbac:
+    policy.csv: |
+      g, homepage, role:readonly
