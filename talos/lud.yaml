@@ -1,0 +1,14 @@
+# lud itself: its one disk (wiped) and its name. The address (192.168.1.2) and DNS come
+# from the router by DHCP, which is Talos's default.
+apiVersion: v1alpha1
+kind: UnattendedInstallConfig
+provisioning:
+  diskSelector:
+    match: disk.dev_path == "/dev/nvme0n1"
+  wipe: true
+---
+apiVersion: v1alpha1
+kind: HostnameConfig
+auto:
+  $patch: delete
+hostname: lud

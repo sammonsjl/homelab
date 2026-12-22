@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
-# Load a neokube.net backup into the cluster. Usage: restore.sh <backup directory>
+# Load a neokube.net backup into the cluster. Usage: [CLUSTER=lud] restore.sh <backup directory>
 set -euo pipefail
 B=$(cd "$1" && pwd)
-export PATH="$HOME/.local/bin:$PATH" KUBECONFIG=${KUBECONFIG:-$HOME/.config/talos-lab/kubeconfig}
+export PATH="$HOME/.local/bin:$PATH" KUBECONFIG=${KUBECONFIG:-$HOME/.config/talos-${CLUSTER:-lab}/kubeconfig}
 (cd "$B" && sha256sum -c SHA256SUMS)
 k() { kubectl -n ghost "$@"; }
+until k get sts/mysql >/dev/null 2>&1; do sleep 5; done   # Argo CD may not have made it yet
 k rollout status sts/mysql --timeout=10m
 k scale deploy/ghost --replicas=0
 k wait --for=delete pod -l app.kubernetes.io/name=ghost --timeout=5m

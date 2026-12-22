@@ -1,0 +1,42 @@
+# Installed by hand first (the cluster has no network without it), then adopted here.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: cilium
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://helm.cilium.io
+    chart: cilium
+    targetRevision: 1.20.6
+    helm:
+      releaseName: cilium
+      valuesObject:
+        ipam: {mode: kubernetes}
+        kubeProxyReplacement: true
+        k8sServiceHost: localhost      # KubePrism
+        k8sServicePort: 7445
+        cgroup: {autoMount: {enabled: false}, hostRoot: /sys/fs/cgroup}
+        securityContext:
+          capabilities:
+            ciliumAgent: [CHOWN, KILL, NET_ADMIN, NET_RAW, IPC_LOCK, SYS_ADMIN, SYS_RESOURCE, DAC_OVERRIDE, FOWNER, SETGID, SETUID]
+            cleanCiliumState: [NET_ADMIN, SYS_ADMIN, SYS_RESOURCE]
+        operator: {replicas: 1}
+        l2announcements: {enabled: true}
+        k8sClientRateLimit: {qps: 20, burst: 100}
+        hubble:
+          enabled: true
+          relay: {enabled: true}
+          ui: {enabled: true}
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: kube-system
+  syncPolicy:
+    automated: {selfHeal: true}
+    syncOptions: [ServerSideApply=true]
+  # The chart makes new certificates on every render.
+  ignoreDifferences:
+    - {kind: Secret, name: cilium-ca, jsonPointers: [/data]}
+    - {kind: Secret, name: hubble-server-certs, jsonPointers: [/data]}
+    - {kind: Secret, name: hubble-relay-client-certs, jsonPointers: [/data]}

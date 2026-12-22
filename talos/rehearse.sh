@@ -22,17 +22,4 @@ virt-install --boot firmware=efi,firmware.feature0.name=secure-boot,firmware.fea
   --config-patch @patch.yaml --config-patch @vm.yaml -o "$S"
 until talosctl -n $IP -e $IP get disks --insecure >/dev/null 2>&1; do sleep 5; done
 talosctl apply-config --insecure -n $IP -f $S/controlplane.yaml
-talosctl config endpoint $IP; talosctl config node $IP
-until talosctl bootstrap 2>/dev/null; do sleep 10; done
-talosctl kubeconfig $KUBECONFIG --force
-until kubectl get nodes >/dev/null 2>&1; do sleep 5; done
-helm upgrade --install cilium cilium --repo https://helm.cilium.io --version 1.20.6 -n kube-system -f cilium-values.yaml
-until [ -n "$(kubectl get nodes -o name)" ]; do sleep 5; done
-kubectl wait node --all --for=condition=Ready --timeout=10m
-helm upgrade --install argocd argo-cd --repo https://argoproj.github.io/argo-helm --version 10.20.13 \
-  -n argocd --create-namespace -f argocd-values.yaml --wait --timeout 10m
-kubectl create namespace ghost --dry-run=client -o yaml | kubectl apply -f -
-kubectl -n ghost get secret ghost-db >/dev/null 2>&1 || kubectl -n ghost create secret generic ghost-db \
-  --from-literal=password="$(openssl rand -hex 24)" --from-literal=root-password="$(openssl rand -hex 24)"
-kubectl apply -f ../clusters/talos-lud/root.yaml
-echo "Watch: KUBECONFIG=$KUBECONFIG kubectl -n argocd get applications -w"
+./finish.sh lab $IP

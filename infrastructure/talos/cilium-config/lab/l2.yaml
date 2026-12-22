@@ -1,4 +1,4 @@
-# Addresses for LoadBalancer Services, on the rehearsal VM's network. lud needs its own range.
+# Addresses for LoadBalancer Services, on the rehearsal VM's network.
 apiVersion: cilium.io/v2
 kind: CiliumLoadBalancerIPPool
 metadata: {name: lab}

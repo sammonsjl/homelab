@@ -10,7 +10,7 @@ spec:
   source:
     repoURL: https://github.com/sammonsjl/homelab.git
     targetRevision: talos-lud
-    path: infrastructure/talos/cilium-config
+    path: infrastructure/talos/cilium-config/lud
   destination:
     server: https://kubernetes.default.svc
     namespace: kube-system

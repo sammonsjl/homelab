@@ -1,4 +1,4 @@
-# neokube.net on Talos. The rehearsal serves it on a LAN address over plain HTTP, with no
+# neokube.net on Talos. For now it is served on a LAN address over plain HTTP, with no
 # Cloudflare tunnel and no certificate: two tunnels would split the live site's traffic.
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
