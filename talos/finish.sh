@@ -9,6 +9,8 @@ talosctl config endpoint $IP; talosctl config node $IP
 until talosctl bootstrap 2>/dev/null; do sleep 10; done
 talosctl kubeconfig $KUBECONFIG --force
 until kubectl get nodes >/dev/null 2>&1; do sleep 5; done
+# Cilium's gateway needs the CRDs to be there when it starts.
+kubectl apply --server-side -k ../infrastructure/talos/gateway-api
 helm upgrade --install cilium cilium --repo https://helm.cilium.io --version 1.20.6 -n kube-system -f cilium-values.yaml
 until [ -n "$(kubectl get nodes -o name)" ]; do sleep 5; done
 kubectl wait node --all --for=condition=Ready --timeout=10m

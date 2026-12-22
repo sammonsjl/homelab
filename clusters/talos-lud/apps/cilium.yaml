@@ -22,7 +22,9 @@ spec:
           capabilities:
             ciliumAgent: [CHOWN, KILL, NET_ADMIN, NET_RAW, IPC_LOCK, SYS_ADMIN, SYS_RESOURCE, DAC_OVERRIDE, FOWNER, SETGID, SETUID]
             cleanCiliumState: [NET_ADMIN, SYS_ADMIN, SYS_RESOURCE]
-        operator: {replicas: 1}
+        operator: {replicas: 1, rollOutPods: true}
+        rollOutCiliumPods: true
+        gatewayAPI: {enabled: true, enableAlpn: true, enableAppProtocol: true, gatewayClass: {create: "true"}}
         l2announcements: {enabled: true}
         k8sClientRateLimit: {qps: 20, burst: 100}
         hubble:

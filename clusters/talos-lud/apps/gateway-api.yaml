@@ -1,4 +1,4 @@
-# The Gateway API's CRDs, for the Cloudflare tunnel controller.
+# The Gateway API's CRDs, for Cilium and the Cloudflare tunnel controller.
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
@@ -11,7 +11,7 @@ spec:
   source:
     repoURL: https://github.com/sammonsjl/homelab.git
     targetRevision: talos-lud
-    path: infrastructure/gateway-api
+    path: infrastructure/talos/gateway-api
   destination:
     server: https://kubernetes.default.svc
     namespace: default

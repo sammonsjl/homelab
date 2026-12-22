@@ -1,0 +1,34 @@
+# The way in from home, on Cilium's Gateway API. Pinned to one address so that the
+# Pi-hole records stay right. "*.neokube.net" does not cover neokube.net itself.
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: gateway
+spec:
+  gatewayClassName: cilium
+  addresses:
+    - {type: IPAddress, value: 192.168.1.201}
+  listeners:
+    - name: http
+      protocol: HTTP
+      port: 80
+      allowedRoutes:
+        namespaces: {from: All}
+    - name: https-apex
+      protocol: HTTPS
+      port: 443
+      hostname: "neokube.net"
+      tls:
+        mode: Terminate
+        certificateRefs: [{kind: Secret, name: neokube-wildcard-tls}]
+      allowedRoutes:
+        namespaces: {from: All}
+    - name: https
+      protocol: HTTPS
+      port: 443
+      hostname: "*.neokube.net"
+      tls:
+        mode: Terminate
+        certificateRefs: [{kind: Secret, name: neokube-wildcard-tls}]
+      allowedRoutes:
+        namespaces: {from: All}

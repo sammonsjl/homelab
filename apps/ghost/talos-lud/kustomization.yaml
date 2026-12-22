@@ -7,6 +7,7 @@ resources:
   - certificate.yaml
   - ingress.yaml
   - httproute.yaml
+  - httproute-lan.yaml
 patches:
   - target: {kind: Route, name: ghost}
     patch: |
