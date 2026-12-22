@@ -54,7 +54,7 @@ RUN make bin/synology-csi-driver
 
 # Same Alpine as the runtime stage, so the libraries match. Talos
 # builds against musl too.
-FROM docker.io/library/alpine:3.24 AS open-iscsi
+FROM docker.io/library/alpine:3.25 AS open-iscsi
 ARG OPEN_ISCSI_VERSION
 ARG OPEN_ISCSI_SHA256
 # bash and perl only run the man-page generators meson insists on.
@@ -73,7 +73,7 @@ RUN CFLAGS="-DGLOB_ONLYDIR=0" meson setup build \
  && meson compile -C build \
  && DESTDIR=/out meson install -C build
 
-FROM docker.io/library/alpine:3.24
+FROM docker.io/library/alpine:3.25
 ARG OPEN_ISCSI_VERSION
 ARG SYNOLOGY_CSI_VERSION
 # v1.3.1's runtime tools (its Alpine Dockerfile), then iscsiadm's libraries.
