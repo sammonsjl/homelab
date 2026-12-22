@@ -15,8 +15,8 @@ spec:
       helm:
         releaseName: headlamp
         valuesObject:
-          # The chart binds its own account to cluster-admin by default. Access
-          # comes from the token you sign in with instead (apps/headlamp).
+          # No rights for Headlamp's own account: access comes from the token you
+          # sign in with (apps/headlamp).
           clusterRoleBinding: {create: false}
           resources:
             requests: {cpu: 10m, memory: 64Mi}
