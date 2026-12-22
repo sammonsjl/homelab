@@ -1,0 +1,73 @@
+# neokube.net, saved to the NAS every night: the database, the content volume and the row
+# counts, laid out as talos/restore.sh reads them. The newest 14 are kept.
+# Run one now:   kubectl -n ghost create job --from=cronjob/backup backup-now
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: backup
+  namespace: ghost
+spec:
+  schedule: "0 3 * * *"
+  timeZone: America/Chicago
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      activeDeadlineSeconds: 1800
+      template:
+        spec:
+          restartPolicy: Never
+          automountServiceAccountToken: false
+          securityContext: {runAsUser: 1000, runAsGroup: 1000}
+          initContainers:
+            - name: database
+              image: docker.io/library/mysql:8.4.11
+              env:
+                - name: MYSQL_PWD
+                  valueFrom: {secretKeyRef: {name: ghost-db, key: root-password}}
+              command: [bash, -euc]
+              args:
+                - |
+                  mysqldump -h mysql -uroot --single-transaction --no-tablespaces --set-gtid-purged=OFF ghost > /work/ghost-db.sql
+                  tail -1 /work/ghost-db.sql | grep -q 'Dump completed'
+                  # counts.sh is what restore.sh runs inside mysql-0 to compare.
+                  cat > /work/counts.sh <<'SH'
+                  export MYSQL_PWD="$MYSQL_ROOT_PASSWORD"
+                  for t in $(mysql -uroot -N ghost -e "select table_name from information_schema.tables where table_schema='ghost' and table_type='BASE TABLE' order by 1"); do
+                    echo "$t $(mysql -uroot -N ghost -e "select count(*) from \`$t\`")"; done
+                  SH
+                  MYSQL_ROOT_PASSWORD=$MYSQL_PWD; export MYSQL_ROOT_PASSWORD
+                  sed 's/mysql -uroot/mysql -h mysql -uroot/g' /work/counts.sh | bash > /work/counts.txt
+                  test -s /work/counts.txt
+              volumeMounts: [{name: work, mountPath: /work}]
+          containers:
+            - name: save
+              image: docker.io/library/ghost:6.70.0
+              command: [bash, -euc]
+              args:
+                - |
+                  umask 077
+                  name=$(date -u +%Y%m%d-%H%M%SZ)
+                  tmp=/backups/.partial-$name
+                  mkdir "$tmp"
+                  cp /work/ghost-db.sql /work/counts.sh /work/counts.txt "$tmp/"
+                  tar czf "$tmp/content.tar.gz" -C /content .
+                  gzip -t "$tmp/content.tar.gz"
+                  (cd "$tmp" && sha256sum ghost-db.sql content.tar.gz counts.txt > SHA256SUMS && sha256sum -c SHA256SUMS)
+                  # Only a finished backup gets a dated name.
+                  mv "$tmp" "/backups/$name"
+                  echo "saved $name: $(du -sh "/backups/$name" | cut -f1)"
+                  ls -1d /backups/2???????-??????Z | sort -r | tail -n +15 | xargs -r rm -rf --
+              volumeMounts:
+                - {name: work, mountPath: /work}
+                - {name: content, mountPath: /content, readOnly: true}
+                - {name: backups, mountPath: /backups}
+          volumes:
+            - name: work
+              emptyDir: {}
+            - name: content
+              persistentVolumeClaim: {claimName: ghost-content}
+            - name: backups
+              nfs: {server: 192.168.1.4, path: /volume1/homes/jamie/projects/backups/neokube-nightly}

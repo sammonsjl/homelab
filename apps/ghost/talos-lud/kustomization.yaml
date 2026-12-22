@@ -6,6 +6,7 @@ resources:
   - ../base/
   - httproute.yaml
   - httproute-lan.yaml
+  - backup.yaml
 patches:
   - target: {kind: Route, name: ghost}
     patch: |
