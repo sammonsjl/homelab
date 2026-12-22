@@ -1,0 +1,35 @@
+# Headlamp, at headlamp.neokube.net on the LAN.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: headlamp
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "2"
+spec:
+  project: default
+  sources:
+    - repoURL: https://kubernetes-sigs.github.io/headlamp/
+      chart: headlamp
+      targetRevision: 0.47.0
+      helm:
+        releaseName: headlamp
+        valuesObject:
+          # The chart binds its own account to cluster-admin by default. Access
+          # comes from the token you sign in with instead (apps/headlamp).
+          clusterRoleBinding: {create: false}
+          resources:
+            requests: {cpu: 10m, memory: 64Mi}
+            limits: {memory: 256Mi}
+    - repoURL: https://github.com/sammonsjl/homelab.git
+      targetRevision: main
+      path: apps/headlamp/talos-lud
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: headlamp
+  syncPolicy:
+    automated: {prune: true, selfHeal: true}
+    syncOptions: [CreateNamespace=true, ServerSideApply=true]
+    retry:
+      limit: 20
+      backoff: {duration: 30s, factor: 2, maxDuration: 3m}
