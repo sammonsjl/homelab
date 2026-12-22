@@ -8,6 +8,8 @@ k() { kubectl -n ghost "$@"; }
 until k get sts/mysql >/dev/null 2>&1; do sleep 5; done   # Argo CD may not have made it yet
 k rollout status sts/mysql --timeout=10m
 k scale deploy/ghost --replicas=0
+# A shutdown leaves finished pods behind; they never go away on their own.
+k delete pod -l app.kubernetes.io/name=ghost --field-selector=status.phase!=Running
 k wait --for=delete pod -l app.kubernetes.io/name=ghost --timeout=5m
 k exec -i mysql-0 -- sh -c 'MYSQL_PWD=$MYSQL_ROOT_PASSWORD mysql -uroot ghost' < "$B/ghost-db.sql"
 k exec -i mysql-0 -- sh < "$B/counts.sh" | diff "$B/counts.txt" - && echo "row counts match"
