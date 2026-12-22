@@ -19,11 +19,15 @@ Remove it: `sudo virsh destroy talos-lab; sudo virsh undefine talos-lab --remove
    maintenance mode, apply `~/.config/talos-lud/controlplane.yaml` again with
    `talosctl apply-config --insecure`.
 4. `VAULT_TOKEN_FILE=<file> ./vault-auth.py`, so the cluster can read Vault.
-5. `CLUSTER=lud ./restore.sh <newest folder in backups/neokube-nightly>`
+5. Mount the backups (below), then `CLUSTER=lud ./restore.sh /mnt/nas/backups/<newest>`
 
 `install-lud.sh` reuses an existing `~/.config/talos-lud/`; move it away for new cluster keys.
 
 ## Backups
 
-The `backup` CronJob in the `ghost` namespace writes to the NAS at 03:00 and keeps 14.
+The `backup` CronJob in the `ghost` namespace writes to `/volume1/k8s-nfs-yojimbo/backups` on
+the NAS at 03:00 and keeps 14. To read them from the laptop:
+
+    sudo mount --mkdir -t nfs4 192.168.1.4:/volume1/k8s-nfs-yojimbo /mnt/nas
+
 Run one now: `kubectl -n ghost create job --from=cronjob/backup backup-now`
