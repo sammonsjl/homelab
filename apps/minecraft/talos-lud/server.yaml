@@ -32,7 +32,7 @@ spec:
             # Must match the version on the consoles. Change it by hand.
             - {name: VERSION, value: "1.26.71.1"}
             - {name: SERVER_NAME, value: Homelab}
-            - {name: LEVEL_NAME, value: AI Madness}
+            - {name: LEVEL_NAME, value: BOTW}
             - {name: GAMEMODE, value: creative}
             - {name: DIFFICULTY, value: easy}
             - {name: ALLOW_CHEATS, value: "true"}
