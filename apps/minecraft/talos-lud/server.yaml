@@ -3,7 +3,7 @@ kind: Deployment
 metadata:
   name: bedrock
 spec:
-  replicas: 0
+  replicas: 1
   # One server at a time: two would share the world.
   strategy: {type: Recreate}
   selector:
