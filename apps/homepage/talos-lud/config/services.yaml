@@ -37,14 +37,7 @@
           type: uptimekuma
           url: http://uptime-kuma.uptime-kuma.svc:3001
           slug: home
-- Play:
-    - Minecraft:
-        icon: minecraft.png
-        description: Bedrock, under LAN Games on the PS5 and Switch
-        namespace: minecraft
-        podSelector: app.kubernetes.io/name=bedrock
-        app: bedrock
-- Sites and secrets:
+- Sites and play:
     - NeoKube:
         href: https://neokube.net
         icon: https://neokube.net/assets/images/favicon.svg
@@ -55,6 +48,12 @@
         icon: vault.png
         description: Where the logins are
         siteMonitor: http://192.168.1.4:8200/v1/sys/health
+    - Minecraft:
+        icon: minecraft.png
+        description: Bedrock, under LAN Games on the PS5 and Switch
+        namespace: minecraft
+        podSelector: app.kubernetes.io/name=bedrock
+        app: bedrock
 - Network and storage:
     - Pi-hole:
         href: http://192.168.1.11/admin
