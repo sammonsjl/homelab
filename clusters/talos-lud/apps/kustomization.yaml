@@ -18,3 +18,5 @@ resources:
   - uptime-kuma.yaml
   - headlamp.yaml
   - argocd-route.yaml
+  - metrics-server.yaml
+  - homepage.yaml

@@ -1,0 +1,52 @@
+- Cluster:
+    - Argo CD:
+        href: https://argocd.neokube.net
+        icon: argo-cd.png
+        description: What git says this cluster should run
+        widget:
+          type: argocd
+          url: http://argocd-server.argocd.svc
+          key: "{{HOMEPAGE_VAR_ARGOCD_TOKEN}}"
+          fields: [apps, synced, outOfSync, healthy, progressing, degraded, suspended, missing]
+    - Headlamp:
+        href: https://headlamp.neokube.net
+        icon: headlamp.png
+        description: A web UI for the cluster
+        siteMonitor: http://headlamp.headlamp.svc
+    - Uptime Kuma:
+        href: https://uptime.neokube.net
+        icon: uptime-kuma.png
+        description: Checks that things answer
+        widget:
+          type: uptimekuma
+          url: http://uptime-kuma.uptime-kuma.svc:3001
+          slug: home
+- Sites and secrets:
+    - NeoKube:
+        href: https://neokube.net
+        icon: https://neokube.net/assets/images/favicon.svg
+        description: The site
+        siteMonitor: https://neokube.net
+    - Vault:
+        href: http://192.168.1.4:8200/ui
+        icon: vault.png
+        description: Where the logins are
+        siteMonitor: http://192.168.1.4:8200/v1/sys/health
+- Network and storage:
+    - Pi-hole:
+        href: http://192.168.1.11/admin
+        icon: pi-hole.png
+        widget:
+          type: pihole
+          url: http://192.168.1.11
+          version: 6
+          key: "{{HOMEPAGE_VAR_PIHOLE_KEY}}"
+    - Synology:
+        href: https://192.168.1.4:5001
+        icon: synology.png
+        widget:
+          type: diskstation
+          url: https://192.168.1.4:5001
+          username: "{{HOMEPAGE_VAR_SYNOLOGY_USERNAME}}"
+          password: "{{HOMEPAGE_VAR_SYNOLOGY_PASSWORD}}"
+          volume: volume_1

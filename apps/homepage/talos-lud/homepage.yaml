@@ -1,0 +1,66 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: homepage
+spec:
+  replicas: 1
+  strategy: {type: Recreate}
+  selector:
+    matchLabels: {app.kubernetes.io/name: homepage}
+  template:
+    metadata:
+      labels: {app.kubernetes.io/name: homepage}
+    spec:
+      serviceAccountName: homepage
+      # Homepage writes into its config folder, so the ConfigMap is copied into
+      # an emptyDir.
+      initContainers:
+        - name: config
+          image: ghcr.io/gethomepage/homepage:v2.11.0@sha256:4a82cc6e2cd63d709039a9ea8827274751a1bb04575ef354b8f7295c1d5403b3
+          command: [sh, -c, cp /config-src/* /app/config/]
+          volumeMounts:
+            - {name: config-src, mountPath: /config-src}
+            - {name: config, mountPath: /app/config}
+      containers:
+        - name: homepage
+          image: ghcr.io/gethomepage/homepage:v2.11.0@sha256:4a82cc6e2cd63d709039a9ea8827274751a1bb04575ef354b8f7295c1d5403b3
+          env:
+            - {name: HOMEPAGE_ALLOWED_HOSTS, value: home.neokube.net}
+          # The logins the widgets use, from Vault. services.yaml names them.
+          envFrom:
+            - secretRef: {name: homepage-widgets}
+          ports:
+            - {name: http, containerPort: 3000}
+          volumeMounts:
+            - {name: config, mountPath: /app/config}
+          securityContext:
+            allowPrivilegeEscalation: false
+          resources:
+            requests: {cpu: 10m, memory: 128Mi}
+            limits: {memory: 512Mi}
+      volumes:
+        - name: config-src
+          configMap: {name: homepage-config}
+        - name: config
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: homepage
+spec:
+  selector: {app.kubernetes.io/name: homepage}
+  ports:
+    - {name: http, port: 3000, targetPort: http}
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: homepage
+spec:
+  hostnames: [home.neokube.net]
+  parentRefs:
+    - {name: gateway, namespace: kube-system, sectionName: https}
+  rules:
+    - backendRefs:
+        - {name: homepage, port: 3000}
