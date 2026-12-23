@@ -50,10 +50,12 @@ follow() {
   c "execute at @p run tp @e[name=\"Jim Bob\",rm=16] ~9 ~1 ~9 facing @p"
 }
 pause() { for i in $(seq $1); do follow; [ $((RANDOM % 12)) = 0 ] && meow; sleep 1; done; }
-# every build gets blown up
+# every build gets blown up: 32 blocks of TNT in and around it
 blow() {
   say "Fire in the hole!"
-  for o in "5 1 5" "7 2 5" "5 2 7" "7 1 7" "6 4 6" "4 1 4"; do c "execute at $J run summon tnt ~${o// / ~}"; done; }
+  for x in 2 4 6 8; do for z in 2 4 6 8; do for y in 1 5; do
+    c "execute at $J run summon tnt ~$x ~$y ~$z"
+  done; done; done; }
 end=$((SECONDS + ${1:-60} * 60))
 say "Howdy. Jim Bob, demolition and general contracting."
 while [ $SECONDS -lt $end ]; do
