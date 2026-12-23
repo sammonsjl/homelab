@@ -20,3 +20,4 @@ resources:
   - argocd-route.yaml
   - metrics-server.yaml
   - homepage.yaml
+  - minecraft.yaml

@@ -1,0 +1,29 @@
+# The server's folder on the NAS, with the world in it.
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: minecraft-data
+spec:
+  capacity: {storage: 10Gi}
+  accessModes: [ReadWriteOnce]
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: nfs-csi
+  mountOptions: [nfsvers=4.1, hard]
+  claimRef: {namespace: minecraft, name: minecraft-data}
+  csi:
+    driver: nfs.csi.k8s.io
+    volumeHandle: 192.168.1.4#volume1/k8s-nfs-yojimbo/minecraft
+    volumeAttributes:
+      server: 192.168.1.4
+      share: /volume1/k8s-nfs-yojimbo/minecraft
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: minecraft-data
+spec:
+  storageClassName: nfs-csi
+  volumeName: minecraft-data
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests: {storage: 10Gi}
