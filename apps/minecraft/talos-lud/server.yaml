@@ -45,6 +45,30 @@ spec:
           resources:
             requests: {cpu: 250m, memory: 1Gi}
             limits: {memory: 4Gi}
+        # The AI's way into the world (MCP). It listens on lud's loopback only:
+        # the world's add-on calls it from inside, and a laptop reaches it with
+        # "kubectl port-forward" (connect.sh).
+        - name: bridge
+          image: ghcr.io/chapmanjw/minecraft-bedrock-mcp-server:0.3.0@sha256:ba2ba075929f5a16735c74cd02d21c287f932fa166c8ec8e3aafe15269638b3c
+          securityContext:
+            runAsUser: 1000
+            runAsGroup: 1000
+            allowPrivilegeEscalation: false
+            capabilities: {drop: [ALL]}
+          env:
+            - {name: BRIDGE_HOST, value: 127.0.0.1}
+            - {name: BRIDGE_PORT, value: "8765"}
+            - {name: BRIDGE_RATE_LIMIT_RPM, value: "600"}
+            - {name: BRIDGE_WORLD_PATH, value: /data/worlds/AI Madness}
+            - {name: BRIDGE_BEHAVIOR_PACK_PATH, value: /data/worlds/AI Madness/behavior_packs/bedrock-bridge}
+            - name: BRIDGE_CLIENT_TOKEN
+              valueFrom: {secretKeyRef: {name: bridge-tokens, key: client}}
+            - name: BRIDGE_AGENT_TOKEN
+              valueFrom: {secretKeyRef: {name: bridge-tokens, key: agent}}
+          volumeMounts: [{name: data, mountPath: /data}]
+          resources:
+            requests: {cpu: 10m, memory: 64Mi}
+            limits: {memory: 512Mi}
         - name: backup
           image: docker.io/itzg/minecraft-bedrock-server:latest@sha256:4000b94860cc28a26fe72b340ce66ce6859dea2694e096e3e262a6f950231d96
           command: [bash, /scripts/backup.sh]

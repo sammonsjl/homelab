@@ -47,7 +47,7 @@ vault("POST", "auth/kubernetes-lud/config", {
 })
 # Only what lud uses. Add a path here when an app needs another secret.
 vault("PUT", "sys/policies/acl/lud-eso", {"policy": "".join(
-    f'path "secrets/{name}" {{ capabilities = ["read"] }}\n' for name in ("cloudflare", "synology", "pihole", "homepage"))})
+    f'path "secrets/{name}" {{ capabilities = ["read"] }}\n' for name in ("cloudflare", "synology", "pihole", "homepage", "minecraft"))})
 vault("POST", "auth/kubernetes-lud/role/external-secrets", {
     "bound_service_account_names": ["external-secrets"],
     "bound_service_account_namespaces": ["external-secrets"],

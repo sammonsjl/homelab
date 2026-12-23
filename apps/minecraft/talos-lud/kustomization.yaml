@@ -5,6 +5,7 @@ resources:
   - namespace.yaml
   - world.yaml
   - server.yaml
+  - externalsecret.yaml
 configMapGenerator:
   - name: backup-script
     files:
