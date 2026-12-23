@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Jim Bob: a villager who follows the player and puts up random little builds.
-# He is reckless on purpose: he builds over what is there, digs holes and sets off
-# TNT. Reset the world from its .mcworld file to undo him.
+# Jim Bob: a giant golem (run jimbob-pack.sh first) who follows the player and puts up random little builds.
+# He is reckless on purpose: he builds over what is there, then blows it up.
+# Reset the world from its .mcworld file to undo him.
 #
 #   ./jimbob.sh [minutes]   start (default 60); runs inside the server's pod
 #   ./jimbob.sh stop        stop, and send Jim Bob home
@@ -9,7 +9,7 @@ set -euo pipefail
 in_pod() { kubectl -n minecraft exec -i deploy/bedrock -c backup -- bash "$@"; }
 stop='for p in /proc/[0-9]*; do case "$(tr "\0" " " < $p/cmdline 2>/dev/null)" in "bash /tmp/jimbob-loop.sh"*) kill ${p#/proc/};; esac; done 2>/dev/null; true'
 if [ "${1:-}" = stop ]; then
-  in_pod -c "$stop; send-command 'kill @e[name=\"Jim Bob\"]'"; exit
+  in_pod -c "$stop; send-command 'event entity @e[name=\"Jim Bob\"] homelab:leave'"; exit
 fi
 in_pod -c "$stop"
 in_pod -c 'cat > /tmp/jimbob-loop.sh' <<'LOOP'
@@ -43,22 +43,25 @@ volcano() { put 5 0 5 5 6 5 netherrack; put 5 7 5 5 7 5 lava; say "Volcano. Prob
 storm() { for o in "6 0 0" "-6 0 0" "0 0 6"; do c "execute at $J run summon lightning_bolt ~${o// / ~}"; done; say "Watch this."; }
 party() { for i in $(seq 8); do c "execute at $J run summon chicken \"crew\" ~3 ~3 ~3"; done; say "Brought the crew."; }
 meow() { c "execute as $J at @s run playsound mob.cat.meow @a ~ ~ ~ 4"; say "Meow."; }
-builds=(hut tower pyramid arch snowman lamp tnt hole volcano storm party)
-end=$((SECONDS + ${1:-60} * 60)); next=0
-say "Howdy. Jim Bob, general contractor."
+builds=(hut tower pyramid arch snowman lamp volcano)
+# stay on the player's heels
+follow() {
+  c "execute unless entity $J at @p run summon iron_golem \"Jim Bob\" ~9 ~1 ~9"
+  c "execute at @p run tp @e[name=\"Jim Bob\",rm=16] ~9 ~1 ~9 facing @p"
+}
+pause() { for i in $(seq $1); do follow; [ $((RANDOM % 12)) = 0 ] && meow; sleep 1; done; }
+# every build gets blown up
+blow() {
+  say "Fire in the hole!"
+  for o in "5 1 5" "7 2 5" "5 2 7" "7 1 7" "6 4 6" "4 1 4"; do c "execute at $J run summon tnt ~${o// / ~}"; done; }
+end=$((SECONDS + ${1:-60} * 60))
+say "Howdy. Jim Bob, demolition and general contracting."
 while [ $SECONDS -lt $end ]; do
-  # keep him around, and close to the player
-  c "execute unless entity $J at @p run summon villager \"Jim Bob\" ~3 ~1 ~3"
-  c "execute at @p run tp @e[name=\"Jim Bob\",rm=32] ~5 ~1 ~5"
-  if [ $SECONDS -ge $next ]; then
-    c "execute as $J at @s run spreadplayers ~ ~ 0 8 @s"
-    sleep 2
-    ${builds[$((RANDOM % ${#builds[@]}))]}
-    c "execute at $J run particle minecraft:totem_particle ~ ~2 ~"
-    next=$((SECONDS + 35 + RANDOM % 30))
-  fi
-  [ $((RANDOM % 3)) = 0 ] && meow
-  sleep 5
+  follow
+  ${builds[$((RANDOM % ${#builds[@]}))]}
+  pause 6
+  blow
+  pause $((15 + RANDOM % 15))
 done
 say "Quittin' time."
 LOOP
