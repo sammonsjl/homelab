@@ -1,3 +1,14 @@
+- Monitoring:
+    - LUD//NOC:
+        href: https://noc.neokube.net
+        icon: mdi-radar
+        description: The homelab on one screen
+        siteMonitor: http://noc.monitoring.svc
+    - Grafana:
+        href: https://grafana.neokube.net
+        icon: grafana.png
+        description: Graphs and logs
+        siteMonitor: http://grafana.monitoring.svc/api/health
 - Cluster:
     - Argo CD:
         href: https://argocd.neokube.net
