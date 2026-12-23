@@ -1,2 +1,8 @@
 title: Homelab
-background: http://192.168.1.4:8080/deathstranding.png
+theme: dark
+color: slate
+cardBlur: sm
+background:
+  image: http://192.168.1.4:8080/deathstranding.png
+  # Dimmed so the text stays readable.
+  brightness: 50

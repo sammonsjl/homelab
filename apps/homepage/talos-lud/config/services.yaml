@@ -3,11 +3,16 @@
         href: https://argocd.neokube.net
         icon: argo-cd.png
         description: What git says this cluster should run
-        widget:
-          type: argocd
-          url: http://argocd-server.argocd.svc
-          key: "{{HOMEPAGE_VAR_ARGOCD_TOKEN}}"
-          fields: [apps, synced, outOfSync, healthy, progressing, degraded, suspended, missing]
+        # A widget shows four figures, so two of them.
+        widgets:
+          - type: argocd
+            url: http://argocd-server.argocd.svc
+            key: "{{HOMEPAGE_VAR_ARGOCD_TOKEN}}"
+            fields: [apps, synced, outOfSync, healthy]
+          - type: argocd
+            url: http://argocd-server.argocd.svc
+            key: "{{HOMEPAGE_VAR_ARGOCD_TOKEN}}"
+            fields: [progressing, degraded, suspended, missing]
     - Headlamp:
         href: https://headlamp.neokube.net
         icon: headlamp.png
