@@ -18,3 +18,8 @@ configMapGenerator:
     files: [files/config.alloy]
   - name: blackbox-config
     files: [files/blackbox.yaml]
+  # Opened by a click on the NOC. Grafana loads any ConfigMap with this label.
+  - name: homelab-dashboards
+    files: [files/dashboard-workload.json, files/dashboard-check.json]
+    options:
+      labels: {grafana_dashboard: "1"}

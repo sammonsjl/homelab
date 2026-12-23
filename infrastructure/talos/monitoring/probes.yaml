@@ -108,4 +108,4 @@ spec:
   targets:
     staticConfig:
       static: ["192.168.1.2:19132"]
-      labels: {endpoint: "minecraft", group: play}
+      labels: {endpoint: "minecraft", group: minecraft}
