@@ -1,0 +1,12 @@
+# Argo CD's own figures: which apps are synced and healthy.
+apiVersion: monitoring.coreos.com/v1
+kind: PodMonitor
+metadata:
+  name: argocd-application-controller
+spec:
+  namespaceSelector: {matchNames: [argocd]}
+  selector:
+    matchLabels: {app.kubernetes.io/name: argocd-application-controller}
+  podMetricsEndpoints:
+    - targetPort: 8082
+      interval: 30s

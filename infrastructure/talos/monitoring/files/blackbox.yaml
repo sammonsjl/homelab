@@ -1,0 +1,13 @@
+modules:
+  http:
+    prober: http
+    timeout: 10s
+    http: {preferred_ip_protocol: ip4, valid_status_codes: []}
+  tcp:
+    prober: tcp
+    timeout: 5s
+    tcp: {preferred_ip_protocol: ip4}
+  dns:
+    prober: dns
+    timeout: 5s
+    dns: {query_name: neokube.net, query_type: A, preferred_ip_protocol: ip4}

@@ -21,3 +21,5 @@ resources:
   - metrics-server.yaml
   - homepage.yaml
   - minecraft.yaml
+  - kube-prometheus-stack.yaml
+  - monitoring.yaml

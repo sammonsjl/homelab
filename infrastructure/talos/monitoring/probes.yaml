@@ -1,0 +1,111 @@
+apiVersion: monitoring.coreos.com/v1
+kind: Probe
+metadata:
+  name: neokube-net
+spec:
+  jobName: blackbox-http
+  interval: 30s
+  module: http
+  prober: {url: "blackbox.monitoring.svc:9115"}
+  targets:
+    staticConfig:
+      static: ["https://neokube.net/"]
+      labels: {endpoint: "neokube.net", group: sites}
+---
+apiVersion: monitoring.coreos.com/v1
+kind: Probe
+metadata:
+  name: argocd
+spec:
+  jobName: blackbox-http
+  interval: 30s
+  module: http
+  prober: {url: "blackbox.monitoring.svc:9115"}
+  targets:
+    staticConfig:
+      static: ["http://argocd-server.argocd.svc"]
+      labels: {endpoint: "argocd", group: sites}
+---
+apiVersion: monitoring.coreos.com/v1
+kind: Probe
+metadata:
+  name: vault
+spec:
+  jobName: blackbox-http
+  interval: 30s
+  module: http
+  prober: {url: "blackbox.monitoring.svc:9115"}
+  targets:
+    staticConfig:
+      static: ["http://192.168.1.4:8200/v1/sys/health"]
+      labels: {endpoint: "vault", group: sites}
+---
+apiVersion: monitoring.coreos.com/v1
+kind: Probe
+metadata:
+  name: homepage
+spec:
+  jobName: blackbox-http
+  interval: 30s
+  module: http
+  prober: {url: "blackbox.monitoring.svc:9115"}
+  targets:
+    staticConfig:
+      static: ["https://home.neokube.net/"]
+      labels: {endpoint: "homepage", group: sites}
+---
+apiVersion: monitoring.coreos.com/v1
+kind: Probe
+metadata:
+  name: nas-nfs
+spec:
+  jobName: blackbox-tcp
+  interval: 30s
+  module: tcp
+  prober: {url: "blackbox.monitoring.svc:9115"}
+  targets:
+    staticConfig:
+      static: ["192.168.1.4:2049"]
+      labels: {endpoint: "nas-nfs", group: network}
+---
+apiVersion: monitoring.coreos.com/v1
+kind: Probe
+metadata:
+  name: nas-dsm
+spec:
+  jobName: blackbox-tcp
+  interval: 30s
+  module: tcp
+  prober: {url: "blackbox.monitoring.svc:9115"}
+  targets:
+    staticConfig:
+      static: ["192.168.1.4:5001"]
+      labels: {endpoint: "nas-dsm", group: network}
+---
+apiVersion: monitoring.coreos.com/v1
+kind: Probe
+metadata:
+  name: pihole-dns
+spec:
+  jobName: blackbox-tcp
+  interval: 30s
+  module: dns
+  prober: {url: "blackbox.monitoring.svc:9115"}
+  targets:
+    staticConfig:
+      static: ["192.168.1.11:53"]
+      labels: {endpoint: "pihole-dns", group: network}
+---
+apiVersion: monitoring.coreos.com/v1
+kind: Probe
+metadata:
+  name: minecraft
+spec:
+  jobName: blackbox-tcp
+  interval: 30s
+  module: tcp
+  prober: {url: "blackbox.monitoring.svc:9115"}
+  targets:
+    staticConfig:
+      static: ["192.168.1.2:19132"]
+      labels: {endpoint: "minecraft", group: play}

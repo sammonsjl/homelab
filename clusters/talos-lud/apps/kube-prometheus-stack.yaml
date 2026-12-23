@@ -1,0 +1,74 @@
+# Prometheus, Alertmanager, Grafana and the node and cluster exporters.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: kube-prometheus-stack
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "2"
+spec:
+  project: default
+  source:
+    repoURL: https://prometheus-community.github.io/helm-charts
+    chart: kube-prometheus-stack
+    targetRevision: 96.9.3
+    helm:
+      releaseName: kps
+      valuesObject:
+        fullnameOverride: kps
+        # Talos keeps these to itself, and Cilium replaces kube-proxy.
+        kubeEtcd: {enabled: false}
+        kubeScheduler: {enabled: false}
+        kubeControllerManager: {enabled: false}
+        kubeProxy: {enabled: false}
+        defaultRules:
+          disabled: {Watchdog: true}
+        prometheus:
+          prometheusSpec:
+            scrapeInterval: 30s
+            retention: 7d
+            retentionSize: 12GB
+            ruleSelectorNilUsesHelmValues: false
+            serviceMonitorSelectorNilUsesHelmValues: false
+            podMonitorSelectorNilUsesHelmValues: false
+            probeSelectorNilUsesHelmValues: false
+            storageSpec:
+              volumeClaimTemplate:
+                spec:
+                  accessModes: [ReadWriteOnce]
+                  resources: {requests: {storage: 15Gi}}
+            resources:
+              requests: {cpu: 100m, memory: 700Mi}
+              limits: {memory: 2Gi}
+        alertmanager:
+          alertmanagerSpec:
+            resources:
+              requests: {cpu: 5m, memory: 48Mi}
+              limits: {memory: 128Mi}
+        grafana:
+          fullnameOverride: grafana
+          admin:
+            existingSecret: grafana-admin
+            userKey: admin-user
+            passwordKey: admin-password
+          grafana.ini:
+            server: {root_url: "https://grafana.neokube.net"}
+            analytics: {reporting_enabled: false, check_for_updates: false}
+          additionalDataSources:
+            - {name: Loki, type: loki, uid: loki, access: proxy, url: "http://loki:3100"}
+          resources:
+            requests: {cpu: 20m, memory: 160Mi}
+            limits: {memory: 512Mi}
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: monitoring
+  syncPolicy:
+    automated: {prune: true, selfHeal: true}
+    syncOptions: [CreateNamespace=true, ServerSideApply=true]
+    managedNamespaceMetadata:
+      labels:
+        # node-exporter reads the node itself.
+        pod-security.kubernetes.io/enforce: privileged
+    retry:
+      limit: 20
+      backoff: {duration: 30s, factor: 2, maxDuration: 3m}

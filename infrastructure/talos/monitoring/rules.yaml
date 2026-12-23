@@ -1,0 +1,94 @@
+# The NOC screen draws one hexagon per "host", read from up{job="node"} and the
+# instance:* series. Here a host is a workload (its pods), a node, or a service
+# outside the cluster, grouped by the label "group".
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: homelab-fleet
+spec:
+  groups:
+    - name: fleet-members
+      interval: 30s
+      rules:
+        # A workload's name is its pod's name without the generated suffixes.
+        - record: homelab:pod_workload
+          expr: |
+            max by (namespace, pod, workload) (
+              label_replace(kube_pod_info, "workload", "$1", "pod", "(.+?)(?:-[a-f0-9]{8,10}-[a-z0-9]{5}|-[a-z0-9]{5}|-[0-9]+)?")
+            )
+            unless on (namespace, pod) (kube_pod_status_phase{phase="Succeeded"} == 1)
+            unless on (namespace, pod) (kube_pod_owner{owner_kind="Job"} == 1)
+        - record: up
+          expr: |
+            min by (instance, group) (label_replace(label_join(
+              max by (namespace, pod) (kube_pod_status_ready{condition="true"})
+                * on (namespace, pod) group_left (workload) homelab:pod_workload,
+              "instance", "", "workload"), "group", "$1", "namespace", "(.*)"))
+          labels: {job: node}
+        - record: up
+          expr: label_replace(label_replace(probe_success{job="blackbox-tcp"}, "instance", "$1", "endpoint", "(.*)"), "group", "$1", "group", "(.*)") * 1
+          labels: {job: node}
+    - name: fleet-usage
+      interval: 30s
+      rules:
+        # A workload's CPU and memory, against its limit where it has one, else the node.
+        - record: instance:cpu_utilisation:ratio
+          expr: |
+            sum by (instance) (label_replace(
+              sum by (namespace, pod) (rate(container_cpu_usage_seconds_total{container!="",container!="POD"}[2m]))
+                * on (namespace, pod) group_left (workload) homelab:pod_workload, "instance", "$1", "workload", "(.*)"))
+            / scalar(sum(machine_cpu_cores))
+        - record: instance:memory_utilisation:ratio
+          expr: |
+            sum by (instance) (label_replace(
+              sum by (namespace, pod) (container_memory_working_set_bytes{container!="",container!="POD"})
+                * on (namespace, pod) group_left (workload) homelab:pod_workload, "instance", "$1", "workload", "(.*)"))
+            / scalar(sum(machine_memory_bytes))
+        - record: instance:fs_max_utilisation:ratio
+          expr: |
+            max by (instance) (label_replace(
+              max by (namespace, pod) (
+                (kubelet_volume_stats_used_bytes / kubelet_volume_stats_capacity_bytes)
+                * on (namespace, persistentvolumeclaim) group_right () kube_pod_spec_volumes_persistentvolumeclaims_info)
+                * on (namespace, pod) group_left (workload) homelab:pod_workload, "instance", "$1", "workload", "(.*)"))
+    - name: health
+      interval: 30s
+      rules:
+        # 0 healthy, 1 warning, 2 critical, 3 down.
+        - record: instance:health_state
+          expr: |
+            max by (instance) (
+                label_replace((1 - up{job="node"}) * 3, "src", "down", "", "")
+              or
+                label_replace(max by (instance) (ALERTS{alertstate="firing",severity="critical",instance!=""}) * 2, "src", "critical", "", "")
+              or
+                label_replace(max by (instance) (ALERTS{alertstate="firing",severity="warning",instance!=""}), "src", "warning", "", "")
+              or
+                label_replace(up{job="node"} * 0, "src", "baseline", "", "")
+            ) and on (instance) up{job="node"}
+        - record: fleet:endpoint_availability:ratio24h
+          expr: avg(avg_over_time(probe_success{job="blackbox-http"}[24h]))
+    - name: homelab-alerts
+      rules:
+        - alert: Watchdog
+          expr: vector(1)
+          labels: {severity: none}
+        - alert: WorkloadDown
+          expr: up{job="node"} == 0
+          for: 3m
+          labels: {severity: critical}
+          annotations: {summary: "{{ $labels.instance }} is not ready"}
+        - alert: SiteDown
+          expr: probe_success{job="blackbox-http"} == 0
+          for: 2m
+          labels: {severity: critical}
+          annotations: {summary: "{{ $labels.endpoint }} does not answer"}
+        - alert: BackupMissed
+          expr: time() - kube_cronjob_status_last_successful_time{namespace="ghost",cronjob="backup"} > 26 * 3600
+          labels: {severity: warning}
+          annotations: {summary: "The site has had no backup for over 26 hours"}
+        - alert: NodeHot
+          expr: max(node_hwmon_temp_celsius) > 90
+          for: 5m
+          labels: {severity: warning}
+          annotations: {summary: "lud is running hot"}

@@ -1,0 +1,20 @@
+# Monitoring, around the kube-prometheus-stack chart (clusters/talos-lud/apps).
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: monitoring
+resources:
+  - externalsecret.yaml
+  - httproute.yaml
+  - blackbox.yaml
+  - probes.yaml
+  - scrape.yaml
+  - rules.yaml
+  - loki.yaml
+  - alloy.yaml
+configMapGenerator:
+  - name: loki-config
+    files: [files/loki.yaml]
+  - name: alloy-config
+    files: [files/config.alloy]
+  - name: blackbox-config
+    files: [files/blackbox.yaml]
