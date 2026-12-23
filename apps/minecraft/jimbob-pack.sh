@@ -64,10 +64,15 @@ put("entity/iron_golem.entity.json", {"format_version": "1.10.0", "minecraft:cli
     "textures": {"default": "textures/entity/jimbob"}, "geometry": {"default": "geometry.jimbob"},
     "render_controllers": ["controller.render.default"]}}})
 put("manifest.json", {"format_version": 2,
-    "header": {"name": "Jim Bob look", "description": "Jim Bob as the Claude Code critter", "version": [1, 0, 0],
+    "header": {"name": "Jim Bob look", "description": "Jim Bob as the Claude Code critter", "version": [1, 0, 1],
                "uuid": "c3d8e1a2-5b6f-4f0a-9c2d-7e4a1b8f3d55", "min_engine_version": [1, 26, 20]},
     "modules": [{"type": "resources", "version": [1, 0, 0], "uuid": "d91f4b6c-2a37-45e8-a1c9-0f5e8d7b6a42"}]})
 PY
+# VOICE=file.ogg adds a spoken line, played with "playsound homelab.voice".
+if [ -n "${VOICE:-}" ]; then
+  mkdir -p "$work/look/sounds/homelab"; cp "$VOICE" "$work/look/sounds/homelab/voice.ogg"
+  printf '%s' '{"format_version":"1.14.0","sound_definitions":{"homelab.voice":{"category":"neutral","sounds":[{"name":"sounds/homelab/voice","volume":1.0}]}}}' > "$work/look/sounds/sound_definitions.json"
+fi
 look="/data/worlds/$world/resource_packs/jimbob"
 tar -C "$work/look" -cf - . | in_pod "rm -rf '$look' && mkdir -p '$look' && tar -C '$look' -xf - --no-same-owner"
 in_pod "cat '/data/worlds/$world/world_resource_packs.json'" > "$work/res.json"
@@ -76,7 +81,7 @@ import json, sys
 p = sys.argv[1]
 i = "c3d8e1a2-5b6f-4f0a-9c2d-7e4a1b8f3d55"
 l = [x for x in json.load(open(p)) if x["pack_id"] != i]
-json.dump([{"pack_id": i, "version": [1, 0, 0]}] + l, open(p, "w"), indent=1)
+json.dump([{"pack_id": i, "version": [1, 0, 1]}] + l, open(p, "w"), indent=1)
 PY
 in_pod "cat > '/data/worlds/$world/world_resource_packs.json'" < "$work/res.json"
 [ "${RESTART:-1}" = 0 ] && exit 0
