@@ -42,16 +42,17 @@ hole() { put 3 -6 3 7 1 7 air; put 3 -7 3 7 -7 7 water; say "Put in a pool. Did 
 volcano() { put 5 0 5 5 6 5 netherrack; put 5 7 5 5 7 5 lava; say "Volcano. Probably fine."; }
 storm() { for o in "6 0 0" "-6 0 0" "0 0 6"; do c "execute at $J run summon lightning_bolt ~${o// / ~}"; done; say "Watch this."; }
 party() { for i in $(seq 8); do c "execute at $J run summon chicken \"crew\" ~3 ~3 ~3"; done; say "Brought the crew."; }
-meow() { c "execute as $J at @s run playsound mob.cat.meow @a ~ ~ ~ 4"; say "Meow."; }
+meow() { c "execute as @a at @s run playsound mob.cat.meow @s ~ ~ ~ 1"; say "Meow."; }
 builds=(hut tower pyramid arch snowman lamp volcano)
 # stay on the player's heels
 follow() {
   c "execute unless entity $J at @p run summon iron_golem \"Jim Bob\" ~9 ~1 ~9"
   c "execute at @p run tp @e[name=\"Jim Bob\",rm=16] ~9 ~1 ~9 facing @p"
 }
-pause() { for i in $(seq $1); do follow; [ $((RANDOM % 12)) = 0 ] && meow; sleep 1; done; }
+pause() { for i in $(seq $1); do follow; [ $((RANDOM % 5)) = 0 ] && meow; sleep 1; done; }
 # every build gets blown up: 32 blocks of TNT in and around it
 blow() {
+  meow; sleep 2
   say "Fire in the hole!"
   for x in 2 4 6 8; do for z in 2 4 6 8; do for y in 1 5; do
     c "execute at $J run summon tnt ~$x ~$y ~$z"
