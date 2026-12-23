@@ -37,6 +37,8 @@ spec:
             - {name: DIFFICULTY, value: easy}
             - {name: ALLOW_CHEATS, value: "true"}
             - {name: ALLOW_LIST, value: "false"}
+            # Consoles download the world's resource packs (Jim Bob's looks) on joining.
+            - {name: TEXTUREPACK_REQUIRED, value: "true"}
             - {name: TRANSPORT, value: nethernet}
             - {name: SERVER_PORT, value: "19132"}
             - {name: SERVER_UDP_PORTS, value: 19140-19155}
