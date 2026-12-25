@@ -15,6 +15,8 @@ spec:
       valuesObject:
         ipam: {mode: kubernetes}
         kubeProxyReplacement: true
+        # Leaves pod traffic alone, which the Tailscale proxies need.
+        socketLB: {hostNamespaceOnly: true}
         k8sServiceHost: localhost      # KubePrism
         k8sServicePort: 7445
         cgroup: {autoMount: {enabled: false}, hostRoot: /sys/fs/cgroup}
