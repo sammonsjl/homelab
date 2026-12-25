@@ -1,0 +1,32 @@
+# Succeeds only while there is a finished backup less than 25 hours old. The
+# MinecraftBackupMissed alert watches for its last success.
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: backup-check
+spec:
+  schedule: "30 * * * *"
+  concurrencyPolicy: Forbid
+  jobTemplate:
+    spec:
+      backoffLimit: 0
+      activeDeadlineSeconds: 300
+      template:
+        spec:
+          restartPolicy: Never
+          automountServiceAccountToken: false
+          containers:
+            - name: check
+              image: docker.io/itzg/minecraft-bedrock-server:latest@sha256:4000b94860cc28a26fe72b340ce66ce6859dea2694e096e3e262a6f950231d96
+              command:
+                - bash
+                - -c
+                - find /backups -name '2*.tar.gz' -mmin -1500 | grep .
+              securityContext: {runAsUser: 1000, runAsGroup: 1000, allowPrivilegeEscalation: false}
+              volumeMounts: [{name: backups, mountPath: /backups, readOnly: true}]
+              resources:
+                requests: {cpu: 1m, memory: 8Mi}
+                limits: {memory: 64Mi}
+          volumes:
+            - name: backups
+              nfs: {server: 192.168.1.4, path: /volume1/k8s-nfs-yojimbo/backups/minecraft, readOnly: true}

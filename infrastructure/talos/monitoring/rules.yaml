@@ -87,6 +87,13 @@ spec:
           expr: time() - kube_cronjob_status_last_successful_time{namespace="ghost",cronjob="backup"} > 26 * 3600
           labels: {severity: warning}
           annotations: {summary: "The site has had no backup for over 26 hours"}
+        - alert: MinecraftBackupMissed
+          expr: >-
+            time() - kube_cronjob_status_last_successful_time{namespace="minecraft",cronjob="backup-check"} > 2 * 3600
+            or absent(kube_cronjob_status_last_successful_time{namespace="minecraft",cronjob="backup-check"})
+          for: 15m
+          labels: {severity: warning}
+          annotations: {summary: "Minecraft has had no backup for over a day"}
         - alert: NodeHot
           expr: max(node_hwmon_temp_celsius) > 90
           for: 5m

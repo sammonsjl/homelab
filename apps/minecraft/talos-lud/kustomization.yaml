@@ -5,6 +5,7 @@ resources:
   - namespace.yaml
   - world.yaml
   - server.yaml
+  - backup-check.yaml
   - externalsecret.yaml
   - tailscale.yaml
 configMapGenerator:
