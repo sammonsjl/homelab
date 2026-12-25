@@ -72,6 +72,15 @@ spec:
           resources:
             requests: {cpu: 10m, memory: 64Mi}
             limits: {memory: 512Mi}
+        # Ops whoever is online. Players without an Xbox ID can't be saved as
+        # operators, and the BOTW world blocks building for everyone else.
+        - name: op-players
+          image: docker.io/itzg/minecraft-bedrock-server:latest@sha256:4000b94860cc28a26fe72b340ce66ce6859dea2694e096e3e262a6f950231d96
+          command: [bash, -c, "while sleep 10; do send-command 'op @a' >/dev/null || true; done"]
+          securityContext: {runAsUser: 1000, runAsGroup: 1000}
+          resources:
+            requests: {cpu: 1m, memory: 8Mi}
+            limits: {memory: 64Mi}
         - name: backup
           image: docker.io/itzg/minecraft-bedrock-server:latest@sha256:4000b94860cc28a26fe72b340ce66ce6859dea2694e096e3e262a6f950231d96
           command: [bash, /scripts/backup.sh]
