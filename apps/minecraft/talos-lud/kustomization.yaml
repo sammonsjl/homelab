@@ -6,6 +6,7 @@ resources:
   - world.yaml
   - server.yaml
   - externalsecret.yaml
+  - tailscale.yaml
 configMapGenerator:
   - name: backup-script
     files:

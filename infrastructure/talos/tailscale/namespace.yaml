@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: tailscale
+  labels:
+    # The proxies set up their own routing, which the default policy forbids.
+    pod-security.kubernetes.io/enforce: privileged

@@ -24,3 +24,4 @@ resources:
   - kube-prometheus-stack.yaml
   - monitoring.yaml
   - noc.yaml
+  - tailscale.yaml

@@ -1,0 +1,29 @@
+# Minecraft as its own device on the tailnet, so only it gets shared with friends.
+apiVersion: v1
+kind: Service
+metadata:
+  name: bedrock-tailscale
+  annotations:
+    tailscale.com/hostname: minecraft
+spec:
+  type: LoadBalancer
+  loadBalancerClass: tailscale
+  selector: {app.kubernetes.io/name: bedrock}
+  ports:
+    - {name: signaling, protocol: TCP, port: 19132}
+    - {name: udp-19140, protocol: UDP, port: 19140}
+    - {name: udp-19141, protocol: UDP, port: 19141}
+    - {name: udp-19142, protocol: UDP, port: 19142}
+    - {name: udp-19143, protocol: UDP, port: 19143}
+    - {name: udp-19144, protocol: UDP, port: 19144}
+    - {name: udp-19145, protocol: UDP, port: 19145}
+    - {name: udp-19146, protocol: UDP, port: 19146}
+    - {name: udp-19147, protocol: UDP, port: 19147}
+    - {name: udp-19148, protocol: UDP, port: 19148}
+    - {name: udp-19149, protocol: UDP, port: 19149}
+    - {name: udp-19150, protocol: UDP, port: 19150}
+    - {name: udp-19151, protocol: UDP, port: 19151}
+    - {name: udp-19152, protocol: UDP, port: 19152}
+    - {name: udp-19153, protocol: UDP, port: 19153}
+    - {name: udp-19154, protocol: UDP, port: 19154}
+    - {name: udp-19155, protocol: UDP, port: 19155}
