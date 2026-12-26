@@ -23,7 +23,7 @@ volumeType: directory
 apiVersion: v1alpha1
 kind: UnattendedInstallConfig
 installer:
-  image: factory.talos.dev/metal-installer-secureboot/c9078f9419961640c712a8bf2bb9174933dfcf1da383fd8ea2b7dc21493f8bac:v1.14.9
+  image: factory.talos.dev/metal-installer-secureboot/c9078f9419961640c712a8bf2bb9174933dfcf1da383fd8ea2b7dc21493f8bac:v1.15.0
 ---
 # Disk encryption, unlocked by the machine's TPM.
 apiVersion: v1alpha1
