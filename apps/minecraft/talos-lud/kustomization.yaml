@@ -13,3 +13,6 @@ configMapGenerator:
   - name: backup-script
     files:
       - backup.sh
+  - name: lamps-script
+    files:
+      - lamps.sh

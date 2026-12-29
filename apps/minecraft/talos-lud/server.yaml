@@ -96,6 +96,16 @@ spec:
           resources:
             requests: {cpu: 1m, memory: 8Mi}
             limits: {memory: 64Mi}
+        # Feeds the walk-in model of lud: lamps go red when something is down.
+        - name: lamps
+          image: docker.io/itzg/minecraft-bedrock-server:latest@sha256:4000b94860cc28a26fe72b340ce66ce6859dea2694e096e3e262a6f950231d96
+          command: [bash, /lamps/lamps.sh]
+          securityContext: {runAsUser: 1000, runAsGroup: 1000}
+          volumeMounts:
+            - {name: lamps, mountPath: /lamps}
+          resources:
+            requests: {cpu: 1m, memory: 16Mi}
+            limits: {memory: 64Mi}
         - name: backup
           image: docker.io/itzg/minecraft-bedrock-server:latest@sha256:4000b94860cc28a26fe72b340ce66ce6859dea2694e096e3e262a6f950231d96
           command: [bash, /scripts/backup.sh]
@@ -119,3 +129,5 @@ spec:
           nfs: {server: 192.168.1.4, path: /volume1/k8s-nfs-yojimbo/backups/minecraft}
         - name: scripts
           configMap: {name: backup-script}
+        - name: lamps
+          configMap: {name: lamps-script}
