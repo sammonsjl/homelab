@@ -54,11 +54,13 @@ spec:
             # The minecraft device on the tailnet (tailscale.yaml), for friends outside the house.
             - {name: SERVER_PUBLIC_IP, value: 100.78.142.58}
             - {name: ENABLE_LAN_VISIBILITY, value: "true"}
+            # Half the default. Less world to send each player, which also helps over Tailscale.
+            - {name: VIEW_DISTANCE, value: "16"}
           volumeMounts:
             - {name: data, mountPath: /data}
             - {name: control, mountPath: /control, readOnly: true}
           resources:
-            requests: {cpu: 250m, memory: 1Gi}
+            requests: {cpu: "4", memory: 1Gi}
             limits: {memory: 4Gi}
         # The AI's way into the world (MCP). It listens on lud's loopback only:
         # the world's add-on calls it from inside, and a laptop reaches it with
