@@ -109,3 +109,17 @@ spec:
     staticConfig:
       static: ["192.168.1.2:19132"]
       labels: {endpoint: "minecraft", group: minecraft}
+---
+apiVersion: monitoring.coreos.com/v1
+kind: Probe
+metadata:
+  name: minecraft-botw
+spec:
+  jobName: blackbox-tcp
+  interval: 30s
+  module: tcp
+  prober: {url: "blackbox.monitoring.svc:9115"}
+  targets:
+    staticConfig:
+      static: ["botw.minecraft.svc:19132"]
+      labels: {endpoint: "minecraft-botw", group: minecraft}

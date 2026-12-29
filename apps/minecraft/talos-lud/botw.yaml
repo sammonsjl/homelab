@@ -1,0 +1,158 @@
+# The Breath of the Wild map as its author made it, for the home network only:
+# it has no Tailscale service, and no add-ons of ours.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: botw
+spec:
+  replicas: 1
+  # One server at a time: two would share the world.
+  strategy: {type: Recreate}
+  selector:
+    matchLabels: {app.kubernetes.io/name: botw}
+  template:
+    metadata:
+      labels: {app.kubernetes.io/name: botw}
+    spec:
+      # So the backup container can send console commands to the server.
+      shareProcessNamespace: true
+      automountServiceAccountToken: false
+      terminationGracePeriodSeconds: 60
+      # Consoles find servers under LAN Games by broadcast on port 7551, and the
+      # playground has that port on lud. So this pod gets its own address on the
+      # home network, on top of its pod address. lud itself can't reach it there.
+      initContainers:
+        - name: lan
+          image: docker.io/nicolaka/netshoot:v0.14@sha256:7f08c4aff13ff61a35d30e30c5c1ea8396eac6ab4ce19fd02d5a4b3b5d0d09a2
+          securityContext: {privileged: true}
+          command: [sh, -ec]
+          args:
+            - |
+              if ! ip link show lan0 >/dev/null 2>&1; then
+                mkdir -p /run/netns
+                touch /run/netns/host
+                mount --bind /host/proc/1/ns/net /run/netns/host
+                ip link add lan0 link-netns host link enp0s31f6 address 02:00:c0:a8:01:d1 type macvlan mode bridge
+                umount /run/netns/host
+                ip addr add 192.168.1.209/24 dev lan0
+              fi
+              ip link set lan0 up
+              ip -br addr show lan0
+          volumeMounts: [{name: proc, mountPath: /host/proc, readOnly: true}]
+          resources:
+            requests: {cpu: 1m, memory: 8Mi}
+            limits: {memory: 64Mi}
+      containers:
+        - name: server
+          image: docker.io/itzg/minecraft-bedrock-server:latest@sha256:4000b94860cc28a26fe72b340ce66ce6859dea2694e096e3e262a6f950231d96
+          # The image's own entrypoint, held back while a backup is being made.
+          command:
+            - bash
+            - -c
+            - >-
+              while [ -f /control/hold ]; do sleep 5; done;
+              exec /usr/local/bin/entrypoint-demoter --match /data --debug
+              --stdin-on-term stop /opt/bedrock-entry.sh
+          stdin: true
+          tty: true
+          env:
+            - {name: EULA, value: "TRUE"}
+            - {name: UID, value: "1000"}
+            - {name: GID, value: "1000"}
+            # Must match the version on the consoles. Change it by hand.
+            - {name: VERSION, value: "1.26.71.1"}
+            - {name: SERVER_NAME, value: Breath of the Wild}
+            - {name: LEVEL_NAME, value: BOTW}
+            - {name: DEFAULT_PLAYER_PERMISSION_LEVEL, value: operator}
+            - {name: GAMEMODE, value: survival}
+            - {name: DIFFICULTY, value: easy}
+            - {name: ALLOW_CHEATS, value: "true"}
+            - {name: ALLOW_LIST, value: "false"}
+            # Consoles download the map's biome colors on joining.
+            - {name: TEXTUREPACK_REQUIRED, value: "true"}
+            - {name: TRANSPORT, value: nethernet}
+            - {name: SERVER_PORT, value: "19132"}
+            - {name: SERVER_UDP_PORTS, value: 19140-19155}
+            - {name: ENABLE_LAN_VISIBILITY, value: "true"}
+            # Half the default. Less world to send each player.
+            - {name: VIEW_DISTANCE, value: "16"}
+          volumeMounts:
+            - {name: data, mountPath: /data}
+            - {name: control, mountPath: /control, readOnly: true}
+          resources:
+            requests: {cpu: "1", memory: 1Gi}
+            limits: {memory: 4Gi}
+        # Ops whoever is online. Players without an Xbox ID can't be saved as
+        # operators, and the map blocks building for everyone else.
+        - name: op-players
+          image: docker.io/itzg/minecraft-bedrock-server:latest@sha256:4000b94860cc28a26fe72b340ce66ce6859dea2694e096e3e262a6f950231d96
+          command: [bash, -c, "while sleep 10; do send-command 'op @a' >/dev/null || true; done"]
+          securityContext: {runAsUser: 1000, runAsGroup: 1000}
+          resources:
+            requests: {cpu: 1m, memory: 8Mi}
+            limits: {memory: 64Mi}
+        - name: backup
+          image: docker.io/itzg/minecraft-bedrock-server:latest@sha256:4000b94860cc28a26fe72b340ce66ce6859dea2694e096e3e262a6f950231d96
+          command: [bash, /scripts/backup.sh]
+          securityContext: {runAsUser: 1000, runAsGroup: 1000}
+          env:
+            - {name: TZ, value: America/Chicago}
+            - {name: BACKUP_AT, value: "04:20"}
+          volumeMounts:
+            - {name: data, mountPath: /data, readOnly: true}
+            - {name: backups, mountPath: /backups}
+            - {name: scripts, mountPath: /scripts}
+            - {name: control, mountPath: /control}
+          resources:
+            requests: {cpu: 1m, memory: 16Mi}
+            limits: {memory: 512Mi}
+      volumes:
+        - name: proc
+          hostPath: {path: /proc}
+        - name: control
+          emptyDir: {}
+        - name: data
+          persistentVolumeClaim: {claimName: botw-data}
+        - name: backups
+          nfs: {server: 192.168.1.4, path: /volume1/k8s-nfs-yojimbo/backups/minecraft-botw}
+        - name: scripts
+          configMap: {name: backup-script}
+---
+# For the monitoring probe, which can't reach the address above.
+apiVersion: v1
+kind: Service
+metadata:
+  name: botw
+spec:
+  selector: {app.kubernetes.io/name: botw}
+  ports:
+    - {name: signaling, protocol: TCP, port: 19132}
+---
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: botw-data
+spec:
+  capacity: {storage: 10Gi}
+  accessModes: [ReadWriteOnce]
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: nfs-csi
+  mountOptions: [nfsvers=4.1, hard]
+  claimRef: {namespace: minecraft, name: botw-data}
+  csi:
+    driver: nfs.csi.k8s.io
+    volumeHandle: 192.168.1.4#volume1/k8s-nfs-yojimbo/minecraft-botw
+    volumeAttributes:
+      server: 192.168.1.4
+      share: /volume1/k8s-nfs-yojimbo/minecraft-botw
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: botw-data
+spec:
+  storageClassName: nfs-csi
+  volumeName: botw-data
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests: {storage: 10Gi}

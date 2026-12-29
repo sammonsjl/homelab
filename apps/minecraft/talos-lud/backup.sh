@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Copies the world to the NAS at 04:00, and keeps 14 copies. "backup.sh now"
+# Copies the world to the NAS at $BACKUP_AT (04:00 if unset), and keeps 14 copies. "backup.sh now"
 # makes one straight away. The server is stopped while the copy is made, which
 # takes a few minutes: copies of a running world kept changing under tar.
 # While /control/hold exists, the server container waits before starting again.
@@ -38,7 +38,7 @@ backup() {
 [ "${1:-}" = now ] && { backup; exit; }
 rm -f /control/hold
 while true; do
-  sleep $(( $(date -d 'tomorrow 04:00' +%s) - $(date +%s) ))
+  sleep $(( $(date -d "tomorrow ${BACKUP_AT:-04:00}" +%s) - $(date +%s) ))
   # A subshell, so the lock is let go after each run.
   (backup) || echo "BACKUP FAILED"
 done

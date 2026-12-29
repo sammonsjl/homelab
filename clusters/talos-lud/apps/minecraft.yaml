@@ -1,4 +1,4 @@
-# Minecraft Bedrock. The PS5 and Switch find it under LAN Games.
+# Minecraft Bedrock, two servers. The PS5 and Switch find them under LAN Games.
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:

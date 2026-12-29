@@ -39,8 +39,9 @@ spec:
             - {name: GID, value: "1000"}
             # Must match the version on the consoles. Change it by hand.
             - {name: VERSION, value: "1.26.71.1"}
-            - {name: SERVER_NAME, value: Homelab}
-            - {name: LEVEL_NAME, value: BOTW}
+            - {name: SERVER_NAME, value: AI Playground}
+            - {name: LEVEL_NAME, value: AI Playground}
+            - {name: LEVEL_TYPE, value: FLAT}
             - {name: DEFAULT_PLAYER_PERMISSION_LEVEL, value: operator}
             - {name: GAMEMODE, value: creative}
             - {name: DIFFICULTY, value: easy}
@@ -87,7 +88,7 @@ spec:
             requests: {cpu: 10m, memory: 64Mi}
             limits: {memory: 512Mi}
         # Ops whoever is online. Players without an Xbox ID can't be saved as
-        # operators, and the BOTW world blocks building for everyone else.
+        # operators.
         - name: op-players
           image: docker.io/itzg/minecraft-bedrock-server:latest@sha256:4000b94860cc28a26fe72b340ce66ce6859dea2694e096e3e262a6f950231d96
           command: [bash, -c, "while sleep 10; do send-command 'op @a' >/dev/null || true; done"]

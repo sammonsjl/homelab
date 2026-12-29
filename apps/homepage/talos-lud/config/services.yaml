@@ -48,12 +48,18 @@
         icon: vault.png
         description: Where the logins are
         siteMonitor: http://192.168.1.4:8200/v1/sys/health
-    - Minecraft:
+    - AI Playground:
         icon: minecraft.png
-        description: Bedrock, under LAN Games on the PS5 and Switch
+        description: Minecraft, flat world, under LAN Games and on Tailscale
         namespace: minecraft
         podSelector: app.kubernetes.io/name=bedrock
         app: bedrock
+    - Breath of the Wild:
+        icon: minecraft.png
+        description: Minecraft, under LAN Games at home only
+        namespace: minecraft
+        podSelector: app.kubernetes.io/name=botw
+        app: botw
 - Network and storage:
     - Pi-hole:
         href: http://192.168.1.11/admin
