@@ -17,7 +17,7 @@ spec:
         releaseName: uptime-kuma
         valuesObject:
           image:
-            tag: "2.5.13"
+            tag: "2.5.14"
           volume:
             size: 1Gi
             storageClassName: synology-iscsi
