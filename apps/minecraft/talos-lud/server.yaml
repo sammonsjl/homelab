@@ -24,11 +24,17 @@ spec:
         - name: server
           image: docker.io/itzg/minecraft-bedrock-server:latest@sha256:4000b94860cc28a26fe72b340ce66ce6859dea2694e096e3e262a6f950231d96
           # The image's own entrypoint, held back while a backup is being made.
+          # It has no variable for the "server is running slowly" warning, so that
+          # is set here: warn everyone at 500 ms for one tick, not the default 125.
           command:
             - bash
             - -c
             - >-
               while [ -f /control/hold ]; do sleep 5; done;
+              f=/data/server.properties;
+              if [ -f $f ]; then
+              sed 's/^server-performance-warning-threshold-ms=.*/server-performance-warning-threshold-ms=500/' $f > /tmp/sp
+              && [ -s /tmp/sp ] && cat /tmp/sp > $f; fi;
               exec /usr/local/bin/entrypoint-demoter --match /data --debug
               --stdin-on-term stop /opt/bedrock-entry.sh
           stdin: true
